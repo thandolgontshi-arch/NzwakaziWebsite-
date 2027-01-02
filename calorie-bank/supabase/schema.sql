@@ -3,6 +3,15 @@ create table if not exists public.profiles(user_id uuid primary key references a
 create table if not exists public.meals(id uuid primary key default gen_random_uuid(),user_id uuid not null references auth.users(id) on delete cascade,name text not null,calories integer not null check(calories>0),meal_type text not null check(meal_type in('Breakfast','Lunch','Dinner','Snack')),logged_at timestamptz not null default now(),created_at timestamptz not null default now());
 create index if not exists meals_user_date_idx on public.meals(user_id,logged_at desc);
 alter table public.profiles enable row level security;alter table public.meals enable row level security;
+grant select,insert,update on public.profiles to authenticated;
+grant select,insert,update,delete on public.meals to authenticated;
+drop policy if exists "Users view own profile" on public.profiles;
+drop policy if exists "Users insert own profile" on public.profiles;
+drop policy if exists "Users update own profile" on public.profiles;
+drop policy if exists "Users view own meals" on public.meals;
+drop policy if exists "Users insert own meals" on public.meals;
+drop policy if exists "Users update own meals" on public.meals;
+drop policy if exists "Users delete own meals" on public.meals;
 create policy "Users view own profile" on public.profiles for select using(auth.uid()=user_id);
 create policy "Users insert own profile" on public.profiles for insert with check(auth.uid()=user_id);
 create policy "Users update own profile" on public.profiles for update using(auth.uid()=user_id);
